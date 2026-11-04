@@ -126,10 +126,11 @@ case "$(tmux show-option -gvq @tmux-which-key-disable-autobuild)" in
     1 | true) ;;
     *)
         # shellcheck disable=SC3013  # -nt is supported by the shells tmux runs (dash/bash/busybox)
-        if [ "$config_created" = 1 ] || [ "$init_created" = 1 ] || [ "$config_file" -nt "$init_file" ]; then
+        if [ "$config_created" = 1 ] || [ "$init_created" = 1 ] ||
+            [ "$config_file" -nt "$init_file" ] || [ "$plugin_dir/build.py" -nt "$init_file" ]; then
             echo "[tmux-which-key] Rebuilding menu ..."
             if command -v python3 >/dev/null; then
-                "$plugin_dir/build.py" "$config_file" "$init_file"
+                "$plugin_dir/build.py" "$config_file" "$init_file" || exit 1
             else
                 echo "[tmux-which-key] python3 not found"
             fi

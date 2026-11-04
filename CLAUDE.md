@@ -31,7 +31,9 @@ python3 -m unittest discover -s tests
 Or use the `Makefile`, which is what CI runs — `make test` chains `unit` (the unittest
 suite), `validate` (`build.py --validate config.example.yaml`, a parse/validate pass that
 emits no output), `generated-init` (checks `plugin/init.example.tmux` matches generated
-output), `shellcheck`, and `smoke` (a real build to a temp file). To validate a config
+output), `shellcheck`, and `smoke` (integration tests with private tmux servers and
+an attached terminal client). Override `TMUX_BIN` to test another tmux executable.
+CI also runs against tmux 3.8 to check synchronized menu redraws. To validate a config
 without building, run `python3 plugin/build.py --validate config.yaml`.
 
 ## Architecture
@@ -51,10 +53,11 @@ demo/*.tape         # VHS tapes that generate the README demo gifs
 
 1. On tmux start, `plugin.sh.tmux` runs.
 2. If `config.yaml` is missing, it copies `config.example.yaml` → `config.yaml`.
-3. Unless `@tmux-which-key-disable-autobuild` is set, it invokes `build.py`.
+3. Unless `@tmux-which-key-disable-autobuild` is set, it invokes `build.py` when
+   the config or builder is newer than the output, or config/output was created.
 4. `build.py` reads `config.yaml`, validates it, and writes `plugin/init.tmux`; on
    first install, the plugin forces this rebuild when Python is available.
-5. `plugin.sh.tmux` sources `plugin/init.tmux` into tmux.
+5. `plugin.sh.tmux` sources `plugin/init.tmux` into tmux, stopping on build errors.
 
 ### build.py internals
 

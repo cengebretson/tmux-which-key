@@ -14,6 +14,10 @@ jobs:
       fail-fast: false
       matrix:
         python-version: ["3.8", "3.13"]
+        tmux-version: ["system"]
+        include:
+          - python-version: "3.13"
+            tmux-version: "3.8"
 
     steps:
       - name: Check out repository
@@ -26,6 +30,20 @@ jobs:
 
       - name: Install system dependencies
         run: sudo apt-get update && sudo apt-get install -y shellcheck tmux
+
+      - name: Build tmux 3.8
+        if: matrix.tmux-version == '3.8'
+        run: |
+          sudo apt-get install -y build-essential libevent-dev libncurses-dev pkg-config
+          curl --fail --location --retry 3 \
+            https://github.com/tmux/tmux/releases/download/3.8/tmux-3.8.tar.gz \
+            --output "$RUNNER_TEMP/tmux-3.8.tar.gz"
+          tar -xzf "$RUNNER_TEMP/tmux-3.8.tar.gz" -C "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/tmux-3.8"
+          ./configure --prefix="$RUNNER_TEMP/tmux-install"
+          make -j2
+          make install
+          echo "$RUNNER_TEMP/tmux-install/bin" >> "$GITHUB_PATH"
 
       - name: Install Python dependencies
         run: python -m pip install pyyaml

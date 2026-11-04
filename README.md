@@ -260,10 +260,11 @@ items:
 
 ##### @tmux-which-key-disable-autobuild
 
-By default, the menu is rebuilt from `config.yaml` each time TPM initializes the
-plugin. If you aren't using the YAML configuration or want to reduce the
-plugin's impact on tmux startup time, you can disable this behavior by adding
-this to your `~/.tmux.conf` **before** loading the plugin:
+By default, TPM initialization rebuilds the menu when `config.yaml` or the
+builder is newer than the generated script, or when config/output files are
+first created. A failed rebuild stops initialization rather than loading stale
+menus. If you manage the generated script yourself, disable automatic rebuilds
+by adding this to your `~/.tmux.conf` **before** loading the plugin:
 
 ```tmux
 set -g @tmux-which-key-disable-autobuild 1
@@ -319,8 +320,15 @@ make test
 
 This runs the Python unit tests, validates the example config, verifies
 `plugin/init.example.tmux` matches generated output, checks `plugin.sh.tmux`
-with ShellCheck when available, and sources generated tmux script in a throwaway
-tmux server.
+with ShellCheck when available, and exercises generated menus in private tmux
+servers. The smoke tests attach a terminal client to check submenu navigation,
+transient actions, idle redraws, and status updates. On tmux 3.7 and newer they
+also check that transitions use a single synchronized output frame. CI covers
+the distribution's tmux and tmux 3.8.
+
+Run `make unit` for builder-only tests, or `make smoke` for tmux integration
+tests. Override `TMUX_BIN` to test another tmux executable. Smoke tests allocate
+their own temporary sockets and files and clean them up when finished.
 
 Validate a config without writing generated output:
 

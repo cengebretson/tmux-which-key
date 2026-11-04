@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Rebuild generated menus after builder updates even when the user config has
+  not changed. Stop initialization on rebuild errors instead of sourcing stale
+  generated menus.
+
+### Changed
+
+- Give smoke tests private temporary files and sockets so parallel runs cannot
+  overwrite each other's output or stop each other's tmux servers.
+- Exercise attached-client menu navigation, transient actions, status updates,
+  and synchronized redraws in the test suite, with a tmux 3.8 CI job.
+
 ## [0.4.0] - 2026-08-15
 
 ### Added
