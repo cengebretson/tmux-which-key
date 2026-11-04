@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-11-03
+
 ### Fixed
 
 - Run Python 3.8 compatibility checks on Ubuntu 22.04, since Ubuntu 26.04 no
@@ -105,7 +107,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Test suite (`make test`: unit, config validation, ShellCheck, and an isolated
   tmux smoke check) and a CI workflow running it on Python 3.8 and 3.13.
 
-[Unreleased]: https://github.com/cengebretson/tmux-which-key/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/cengebretson/tmux-which-key/compare/v0.4.2...HEAD
+[0.4.2]: https://github.com/cengebretson/tmux-which-key/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/cengebretson/tmux-which-key/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/cengebretson/tmux-which-key/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/cengebretson/tmux-which-key/compare/v0.2.0...v0.3.0
