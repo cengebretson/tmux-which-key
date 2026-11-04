@@ -8,16 +8,21 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
 
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.8", "3.13"]
-        tmux-version: ["system"]
         include:
+          - python-version: "3.8"
+            tmux-version: "system"
+            os: ubuntu-22.04
+          - python-version: "3.13"
+            tmux-version: "system"
+            os: ubuntu-latest
           - python-version: "3.13"
             tmux-version: "3.8"
+            os: ubuntu-latest
 
     steps:
       - name: Check out repository

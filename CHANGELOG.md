@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Run Python 3.8 compatibility checks on Ubuntu 22.04, since Ubuntu 26.04 no
+  longer provides that interpreter through setup-python.
+
 ## [0.4.1] - 2026-11-03
 
 ### Fixed
