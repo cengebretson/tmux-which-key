@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Retry failed first builds and replace the generated menu only after successful compilation.
+
 ## [0.4.2] - 2026-11-03
 
 ### Fixed

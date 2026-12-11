@@ -90,6 +90,16 @@ class TmuxTest(unittest.TestCase):
         self.assertIn("display-menu", output.read_text())
         self.assertIn("display-menu", self.run_tmux("list-keys", "-T", "root"))
 
+    def test_failed_first_build_retries(self):
+        output, env = self.plugin_fixture()
+        output.unlink()
+        (self.path / "config.yaml").write_text("items: [\n")
+        for _ in range(2):
+            result = subprocess.run(["sh", str(self.path / "plugin.sh.tmux")], env=env,
+                                    capture_output=True, timeout=5)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(output.exists())
+
     def test_failed_rebuild_does_not_load_stale_config(self):
         output, env = self.plugin_fixture()
         stale = "set -g @stale-config-loaded yes\n"
