@@ -90,6 +90,31 @@ class TmuxTest(unittest.TestCase):
         self.assertIn("display-menu", output.read_text())
         self.assertIn("display-menu", self.run_tmux("list-keys", "-T", "root"))
 
+    def test_reload_retires_only_owned_bindings(self):
+        output, env = self.plugin_fixture()
+        command = ["sh", str(self.path / "plugin.sh.tmux")]
+        subprocess.run(command, env=env, check=True, capture_output=True, timeout=5)
+        self.run_tmux("bind-key", "-T", "prefix", "Space", "display-message", "custom")
+        config = self.path / "config.yaml"
+        config.write_text(config.read_text().replace("  root_table: C-Space", "")
+                          .replace("prefix_table: Space", "prefix_table: F8"))
+        os.utime(output, (1, 1))
+        subprocess.run(command, env=env, check=True, capture_output=True, timeout=5)
+        self.assertNotIn("C-Space", self.run_tmux("list-keys", "-T", "root"))
+        self.assertIn("custom", self.run_tmux("list-keys", "-T", "prefix", "Space"))
+        self.assertIn("display-menu", self.run_tmux("list-keys", "-T", "prefix", "F8"))
+
+    def test_failed_reload_keeps_existing_shortcut(self):
+        output, env = self.plugin_fixture()
+        command = ["sh", str(self.path / "plugin.sh.tmux")]
+        subprocess.run(command, env=env, check=True, capture_output=True, timeout=5)
+        original = self.run_tmux("list-keys", "-T", "root", "C-Space")
+        output.write_text("unknown-which-key-command\\n")
+        self.run_tmux("set-option", "-g", "@tmux-which-key-disable-autobuild", "1")
+        result = subprocess.run(command, env=env, capture_output=True, timeout=5)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(original, self.run_tmux("list-keys", "-T", "root", "C-Space"))
+
     def test_failed_first_build_retries(self):
         output, env = self.plugin_fixture()
         output.unlink()

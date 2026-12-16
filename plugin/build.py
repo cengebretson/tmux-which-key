@@ -175,17 +175,20 @@ class Keybindings(object):
             raise ConfigError('keybindings.prefix_table is required')
 
     def __str__(self) -> str:
-        return '\n\n'.join(['\n'.join(
+        tables = [('root', self.root_table), ('prefix', self.prefix_table)]
+        options = [
+            'set -g @wk_key_{} {}'.format(table, quote_tmux_string(key))
+            for table, key in tables
+        ]
+        bindings = '\n\n'.join(['\n'.join(
             [
                 'display -p {}'.format(quote_tmux_string(
                     '[tmux-which-key] Binding {} table key to {} ...'.format(table, key)
                 )),
                 'bind-key -T{} {} show-wk-menu-root'.format(table, add_quotes(key))
             ] + self._prefix_collision_warning(table, key)
-        ) for table, key in [
-            ('root', self.root_table),
-            ('prefix', self.prefix_table),
-        ] if key])
+        ) for table, key in tables if key])
+        return '\n'.join(options) + '\n\n' + bindings
 
     @staticmethod
     def _prefix_collision_warning(table: str, key: str) -> List[str]:

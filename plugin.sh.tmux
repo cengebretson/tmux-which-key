@@ -133,5 +133,30 @@ case "$(tmux show-option -gvq @tmux-which-key-disable-autobuild)" in
         ;;
 esac
 
-# Load the plugin.
+# Wait for a successful load before retiring any previous shortcuts.
+old_root="$(tmux show-option -gqv @wk_key_root)"
+old_prefix="$(tmux show-option -gqv @wk_key_prefix)"
 tmux source-file "$init_file"
+
+update_binding() {
+    table="$1"
+    old_key="$2"
+    key="$(tmux show-option -gqv "@wk_key_$table")"
+    if [ -n "$old_key" ] && [ "$old_key" != "$key" ]; then
+        # Preserve any custom binding installed since the previous load.
+        previous="$(tmux show-option -gqv "@wk_binding_$table")"
+        current="$(tmux list-keys -T "$table" -- "$old_key" 2>/dev/null || true)"
+        if [ -n "$previous" ] && [ "$current" = "$previous" ]; then
+            tmux unbind-key -T "$table" -- "$old_key"
+        fi
+    fi
+    if [ -n "$key" ]; then
+        binding="$(tmux list-keys -T "$table" -- "$key")"
+        tmux set-option -gq "@wk_binding_$table" "$binding"
+    else
+        tmux set-option -guq "@wk_binding_$table"
+    fi
+}
+
+update_binding root "$old_root"
+update_binding prefix "$old_prefix"
