@@ -126,7 +126,7 @@ Here are a few examples of the plugin in action:
 Requirements:
 
 - tmux>=3.0
-- python>=3.8 plus PyYAML for YAML config rebuilds or XDG path support
+- Python 3.8+ with PyYAML for rebuilding YAML menus. XDG path resolution also requires Python.
 
 ### TPM ([Tmux Plugin Manager](https://github.com/tmux-plugins/tpm/tree/master#installing-plugins))
 
@@ -143,7 +143,7 @@ By default TPM tracks the `main` branch. To pin to a specific release, append th
 tag to the plugin name:
 
 ```tmux
-set -g @plugin 'cengebretson/tmux-which-key#v0.2.0'
+set -g @plugin 'cengebretson/tmux-which-key#v0.4.4'
 ```
 
 ### Manual installation
@@ -155,13 +155,13 @@ set -g @plugin 'cengebretson/tmux-which-key#v0.2.0'
 1. Clone this repository:
 
 ```sh
-git clone https://github.com/cengebretson/tmux-which-key $HOME/.tmux/plugins/
+git clone https://github.com/cengebretson/tmux-which-key "$HOME/.tmux/plugins/tmux-which-key"
 ```
 
 2. Register the plugin in your `~/.tmux.conf`:
 
 ```tmux
-run-shell $PATH_TO_PLUGIN/plugin.sh.tmux
+run-shell '~/.tmux/plugins/tmux-which-key/plugin.sh.tmux'
 ```
 
 3. Reload your tmux config to load the plugin:
@@ -303,12 +303,29 @@ systems.
 
 ### Manual config
 
-You can customize the action menu by editing `plugin/init.tmux` directly.
+Set `@tmux-which-key-disable-autobuild 1` before loading the plugin if you
+maintain the init script by hand. Otherwise a later rebuild can overwrite
+your edits. With XDG enabled, use the configured data directory.
 
 > [!TIP]
 >
 > I strongly recommend using the YAML config to customize your action menu because
 > editing tmux script can be error-prone and difficult to debug.
+
+### Open Orbit from a menu
+
+Add this entry under `items` using a free key. Adjust the plugin path for
+your TPM installation. Passing the client name keeps the popup on the
+terminal that opened the menu.
+
+```yaml
+- name: Orbit Workspace
+  key: j
+  command: 'run-shell -b "~/.config/tmux/plugins/tmux-orbit/scripts/launch.sh --client #{q:client_name} --workspace"'
+```
+
+Use `--inbox` for attention requests with tmux-attention installed. Reload
+your tmux config after editing the active YAML file.
 
 ## 🧪 Development
 

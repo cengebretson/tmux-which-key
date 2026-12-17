@@ -1,6 +1,4 @@
-# CLAUDE.md
-
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+# tmux-which-key contributor guide
 
 ## What This Project Does
 
@@ -14,10 +12,10 @@ The core build step converts `config.yaml` → `plugin/init.tmux`:
 python3 plugin/build.py config.yaml plugin/init.tmux
 ```
 
-After rebuilding, reload in a live tmux session:
+For a local config, reload through the plugin to reconcile changed bindings:
 
 ```bash
-tmux source-file plugin/init.tmux
+./plugin.sh.tmux
 ```
 
 Python 3.8 is the minimum supported version — CI tests a 3.8 + 3.13 matrix, and `.python-version` pins 3.8.16 so local version managers pick a compatible interpreter (version managers without 3.8 installed will fall through to a newer one, which is fine for running; just keep `build.py` 3.8-compatible). PyYAML is the only dependency and is **not** bundled with Python — install it with `python3 -m pip install pyyaml`. If `make test` (or `git release`, which runs it) fails with "PyYAML not found" and installing isn't an option, run the suite without touching the environment: `make test PYTHON="uv run --no-project --with pyyaml python3"`.
@@ -51,13 +49,14 @@ demo/*.tape         # VHS tapes that generate the README demo gifs
 
 ### Data flow
 
-1. On tmux start, `plugin.sh.tmux` runs.
+1. On tmux start, `plugin.sh.tmux` resolves the config and output paths, including XDG overrides.
 2. If `config.yaml` is missing, it copies `config.example.yaml` → `config.yaml`.
 3. Unless `@tmux-which-key-disable-autobuild` is set, it invokes `build.py` when
    the config or builder is newer than the output, or config/output was created.
-4. `build.py` reads `config.yaml`, validates it, and writes `plugin/init.tmux`; on
-   first install, the plugin forces this rebuild when Python is available.
-5. `plugin.sh.tmux` sources `plugin/init.tmux` into tmux, stopping on build errors.
+4. `build.py` reads `config.yaml`, validates it, and writes `plugin/init.tmux`; the
+   plugin replaces the generated file only after a successful build. Disabled
+   autobuild uses the checked-in example if the output is missing.
+5. `plugin.sh.tmux` sources `plugin/init.tmux` into tmux, then retires previous shortcuts only if their definitions still match the plugin’s saved bindings.
 
 ### build.py internals
 
@@ -78,7 +77,7 @@ The builder outputs three kinds of tmux constructs:
 
 ### XDG support
 
-When `@tmux-which-key-xdg-enable` is set, the plugin reads config from `$XDG_CONFIG_HOME/tmux/plugins/tmux-which-key/` and writes generated files to `$XDG_DATA_HOME/…` instead of the plugin directory.
+When `@tmux-which-key-xdg-enable` is set, the plugin reads config from `$XDG_CONFIG_HOME/tmux/plugins/tmux-which-key/` and writes generated files to `$XDG_DATA_HOME/…` instead of the plugin directory. Check `@tmux-which-key-xdg-plugin-path` for a custom relative directory. Validate the active YAML before reloading. Menus that launch Orbit should pass `--client #{q:client_name}` so the popup targets the invoking client.
 
 ## Config reference
 
